@@ -1,0 +1,353 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Universo de Leslie">
+  <meta name="theme-color" content="#1a0533">
+  <meta name="description" content="Un universo mágico lleno de esperanza, fe y luz, creado especialmente para Leslie.">
+  <title>EL UNIVERSO DE LESLIE 🪐</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Fondo de galaxia -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="nebula nebula-a" aria-hidden="true"></div>
+  <div class="nebula nebula-b" aria-hidden="true"></div>
+  <div class="nebula nebula-c" aria-hidden="true"></div>
+
+  <!-- Controles superiores -->
+  <header class="topbar">
+    <button id="btnHome" class="icon-btn" aria-label="Volver al inicio" title="Volver al inicio">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/>
+        <path d="M5 9.5V21h14V9.5"/>
+      </svg>
+      <span class="btn-label">Inicio</span>
+    </button>
+    <div class="topbar-title">
+      <span class="topbar-kicker">Un rincón mágico en el cosmos</span>
+      <span class="topbar-name">EL UNIVERSO DE LESLIE <span class="planet-emoji">🪐</span></span>
+    </div>
+    <button id="btnMusic" class="icon-btn" aria-label="Activar música" aria-pressed="false" title="Activar música">
+      <svg id="musicIcon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M9 18V5l10-2v13"/>
+        <circle cx="7" cy="18" r="2"/>
+        <circle cx="17" cy="16" r="2"/>
+      </svg>
+      <span class="btn-label" id="musicLabel">Música</span>
+    </button>
+  </header>
+
+  <!-- Pantalla de inicio -->
+  <main>
+    <section id="introScreen" class="screen screen-active" aria-label="Bienvenida">
+      <div class="intro-content">
+        <p class="intro-prelude">Hay lugares en el cielo que brillan solo para ti...</p>
+        <h1 class="intro-title">
+          <span class="intro-title-line">EL UNIVERSO</span>
+          <span class="intro-title-line script">de Leslie</span>
+          <span class="intro-sparkle" aria-hidden="true">🪐</span>
+        </h1>
+        <p class="intro-subtitle">
+          Un pequeño viaje por estrellas, sueños y promesas de Dios.
+          <br><span class="intro-sub-soft">Toca cada planeta y descubre un mensaje hecho para tu corazón.</span>
+        </p>
+        <a id="btnStart" href="#solarScreen" class="primary-btn">
+          <span class="btn-glow" aria-hidden="true"></span>
+          <span>Comenzar el viaje</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </a>
+        <p class="intro-hint">✨ 7 planetas te esperan, y uno guarda un secreto especial</p>
+        <p class="no-js-tip">📱 Si estás en una vista previa de Archivos, toca Compartir → Abrir en Safari para activar la música y el secreto</p>
+      </div>
+      <div class="intro-orbit-decor" aria-hidden="true">
+        <div class="decor-ring ring-1"></div>
+        <div class="decor-ring ring-2"></div>
+        <div class="decor-ring ring-3"></div>
+        <div class="decor-planet decor-planet-a"></div>
+        <div class="decor-planet decor-planet-b"></div>
+        <div class="decor-planet decor-planet-c"></div>
+      </div>
+    </section>
+
+    <!-- Pantalla del sistema solar -->
+    <section id="solarScreen" class="screen" aria-label="Sistema solar" aria-hidden="true">
+      <div class="solar-header">
+        <p class="solar-instruction" id="solarInstruction">
+          <span class="instruction-icon">✦</span>
+          Toca un planeta para descubrir su mensaje
+        </p>
+        <div class="progress-wrap" aria-label="Progreso de la aventura">
+          <div class="progress-label">
+            <span>Planetas visitados</span>
+            <span id="progressText">0 / 7</span>
+          </div>
+          <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0" aria-labelledby="progressText">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="solar-system" id="solarSystem" aria-label="Planetas interactivos">
+        <!-- Órbitas decorativas -->
+        <div class="orbit orbit-1" aria-hidden="true"></div>
+        <div class="orbit orbit-2" aria-hidden="true"></div>
+        <div class="orbit orbit-3" aria-hidden="true"></div>
+        <div class="orbit orbit-4" aria-hidden="true"></div>
+
+        <!-- Sol central -->
+        <div class="sun" id="sun">
+          <div class="sun-core"></div>
+          <div class="sun-glow"></div>
+          <div class="sun-corona"></div>
+          <div class="sun-label">Leslie</div>
+        </div>
+
+        <!-- Planetas estáticos: funcionan incluso sin JavaScript -->
+        <div id="planetsLayer" class="planets-layer">
+          <a class="planet planet-aurora" data-id="aurora" href="#msg-aurora" aria-label="Abrir planeta Aurora" style="left:50%;top:18%;">
+            <div class="planet-sphere" style="animation-delay:0s;transform:scale(1);">
+              <div class="planet-surface"></div><div class="planet-shine"></div>
+            </div><span class="planet-name">Aurora</span>
+          </a>
+          <a class="planet planet-serenidad" data-id="serenidad" href="#msg-serenidad" aria-label="Abrir planeta Serenidad" style="left:78%;top:32%;">
+            <div class="planet-sphere" style="animation-delay:0.6s;transform:scale(0.96);">
+              <div class="planet-surface"></div><div class="planet-shine"></div>
+            </div><span class="planet-name">Serenidad</span>
+          </a>
+          <a class="planet planet-esencia" data-id="esencia" href="#msg-esencia" aria-label="Abrir planeta Esencia" style="left:82%;top:58%;">
+            <div class="planet-sphere" style="animation-delay:1.2s;transform:scale(1.04);">
+              <div class="planet-surface"></div><div class="planet-shine"></div>
+            </div><span class="planet-name">Esencia</span>
+          </a>
+          <a class="planet planet-luminosa" data-id="luminosa" href="#msg-luminosa" aria-label="Abrir planeta Luminosa" style="left:62%;top:78%;">
+            <div class="planet-sphere" style="animation-delay:1.8s;transform:scale(0.98);">
+              <div class="planet-surface"></div><div class="planet-shine"></div>
+            </div><span class="planet-name">Luminosa</span>
+          </a>
+          <a class="planet planet-esperanza" data-id="esperanza" href="#msg-esperanza" aria-label="Abrir planeta Esperanza" style="left:38%;top:78%;">
+            <div class="planet-sphere" style="animation-delay:2.4s;transform:scale(1.02);">
+              <div class="planet-surface"></div><div class="planet-shine"></div>
+            </div><span class="planet-name">Esperanza</span>
+          </a>
+          <a class="planet planet-fe" data-id="fe" href="#msg-fe" aria-label="Abrir planeta Fe" style="left:18%;top:58%;">
+            <div class="planet-sphere" style="animation-delay:3s;transform:scale(0.95);">
+              <div class="planet-surface"></div><div class="planet-shine"></div>
+            </div><span class="planet-name">Fe</span>
+          </a>
+          <a class="planet planet-amor" data-id="amor" href="#msg-amor" aria-label="Abrir planeta Amor" style="left:22%;top:32%;">
+            <div class="planet-sphere" style="animation-delay:3.6s;transform:scale(1.03);">
+              <div class="planet-surface"></div><div class="planet-shine"></div>
+            </div><span class="planet-name">Amor</span>
+          </a>
+        </div>
+
+        <!-- Planeta secreto -->
+        <a id="secretPlanet" href="#msg-secreto" class="planet secret-planet locked" aria-label="Planeta secreto bloqueado" aria-disabled="true" data-locked="true">
+          <div class="planet-sphere">
+            <div class="planet-surface"></div>
+            <div class="planet-shine"></div>
+            <div class="planet-ring-secret" aria-hidden="true"></div>
+            <div class="secret-lock" id="secretLock">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="5" y="10" width="14" height="10" rx="2"/>
+                <path d="M8 10V7a4 4 0 1 1 8 0v3"/>
+              </svg>
+            </div>
+          </div>
+          <span class="planet-name">Secreto</span>
+        </a>
+      </div>
+
+      <p class="solar-footnote" id="secretHint">
+        <span class="footnote-gem">✧</span> Un planeta secreto se revelará cuando visites los 7 mundos...
+      </p>
+    </section>
+  </main>
+
+  <!-- Modal de mensaje del planeta -->
+  <div id="messageModal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-card" role="document">
+      <button class="modal-close" id="modalClose" aria-label="Cerrar mensaje">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18"/>
+        </svg>
+      </button>
+      <div class="modal-planet-preview" id="modalPlanetPreview" aria-hidden="true">
+        <div class="modal-planet-sphere" id="modalPlanetSphere"></div>
+      </div>
+      <p class="modal-kicker" id="modalKicker">Mensaje del universo</p>
+      <h2 class="modal-title" id="modalTitle">Planeta</h2>
+      <div class="modal-divider" aria-hidden="true">
+        <span></span><span class="divider-star">✦</span><span></span>
+      </div>
+      <p class="modal-message" id="modalMessage"></p>
+      <p class="modal-verse" id="modalVerse"></p>
+      <button class="primary-btn modal-btn" id="modalContinue">
+        <span>Seguir explorando</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Pantalla / modal de dedicatoria final -->
+  <div id="finalModal" class="modal final-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="finalTitle">
+    <div class="modal-backdrop" id="finalBackdrop"></div>
+    <div class="modal-card final-card" role="document">
+      <div class="final-sparkles" aria-hidden="true">
+        <span>✦</span><span>✧</span><span>✦</span><span>⋆</span><span>✧</span><span>✦</span>
+      </div>
+      <p class="modal-kicker">Has completado el viaje</p>
+      <h2 class="final-title" id="finalTitle">
+        <span class="final-title-top">Para ti,</span>
+        <span class="final-title-name">Leslie</span>
+      </h2>
+      <div class="modal-divider" aria-hidden="true">
+        <span></span><span class="divider-star">🪐</span><span></span>
+      </div>
+      <div class="final-dedication">
+        <p class="final-message">
+          «Entre tantos millones de estrellas, Dios creó un universo lleno de maravillas… y algunas tienen una forma muy bonita de hacer sonreír a los demás. Nunca dejes de brillar, Leslie».
+        </p>
+      </div>
+      <p class="final-blessing">Que Dios siempre cuide tus pasos, abrace tus sueños y llene tu vida de luz. ✨</p>
+      <div class="final-actions">
+        <button class="primary-btn" id="finalReplay">
+          <span>Volver a recorrer el universo</span>
+        </button>
+        <button class="ghost-btn" id="finalHome">Volver al inicio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== MODALES SIN JAVASCRIPT (para vista previa de iPhone / Archivos) ====== -->
+  <div id="msg-aurora" class="modal css-modal" role="dialog" aria-label="Mensaje del planeta Aurora">
+    <a href="#solarScreen" class="modal-backdrop" aria-label="Cerrar"></a>
+    <div class="modal-card">
+      <a href="#solarScreen" class="modal-close" aria-label="Cerrar">✕</a>
+      <div class="modal-planet-preview"><div class="modal-planet-sphere planet-aurora"><div class="planet-surface"></div><div class="planet-shine"></div></div></div>
+      <p class="modal-kicker">Mensaje del universo</p>
+      <h2 class="modal-title">Aurora</h2>
+      <div class="modal-divider"><span></span><span class="divider-star">✦</span><span></span></div>
+      <p class="modal-message">Dios te creó con una delicadeza única. No hay nadie en este universo como tú, y cada detalle de tu vida tiene un propósito hermoso en Sus manos.</p>
+      <p class="modal-verse">«Eres obra maravillosa de Dios.» — Inspirado en Salmo 139:14</p>
+      <a href="#solarScreen" class="primary-btn modal-btn"><span>Seguir explorando</span></a>
+    </div>
+  </div>
+
+  <div id="msg-serenidad" class="modal css-modal" role="dialog" aria-label="Mensaje del planeta Serenidad">
+    <a href="#solarScreen" class="modal-backdrop" aria-label="Cerrar"></a>
+    <div class="modal-card">
+      <a href="#solarScreen" class="modal-close" aria-label="Cerrar">✕</a>
+      <div class="modal-planet-preview"><div class="modal-planet-sphere planet-serenidad"><div class="planet-surface"></div><div class="planet-shine"></div></div></div>
+      <p class="modal-kicker">Mensaje del universo</p>
+      <h2 class="modal-title">Serenidad</h2>
+      <div class="modal-divider"><span></span><span class="divider-star">✦</span><span></span></div>
+      <p class="modal-message">Cuando el mundo se sienta pesado, recuerda que la paz de Dios puede abrazar tu corazón. Respira, confía: no caminas sola.</p>
+      <p class="modal-verse">«La paz de Dios guardará tu corazón.» — Filipenses 4:7</p>
+      <a href="#solarScreen" class="primary-btn modal-btn"><span>Seguir explorando</span></a>
+    </div>
+  </div>
+
+  <div id="msg-esencia" class="modal css-modal" role="dialog" aria-label="Mensaje del planeta Esencia">
+    <a href="#solarScreen" class="modal-backdrop" aria-label="Cerrar"></a>
+    <div class="modal-card">
+      <a href="#solarScreen" class="modal-close" aria-label="Cerrar">✕</a>
+      <div class="modal-planet-preview"><div class="modal-planet-sphere planet-esencia"><div class="planet-surface"></div><div class="planet-shine"></div></div></div>
+      <p class="modal-kicker">Mensaje del universo</p>
+      <h2 class="modal-title">Esencia</h2>
+      <div class="modal-divider"><span></span><span class="divider-star">✦</span><span></span></div>
+      <p class="modal-message">Tu valor no depende de lo que digan los días difíciles. Eres valiosa, amada y suficiente, exactamente como eres.</p>
+      <p class="modal-verse">«Vales mucho más de lo que imaginas.» — Inspirado en Mateo 10:31</p>
+      <a href="#solarScreen" class="primary-btn modal-btn"><span>Seguir explorando</span></a>
+    </div>
+  </div>
+
+  <div id="msg-luminosa" class="modal css-modal" role="dialog" aria-label="Mensaje del planeta Luminosa">
+    <a href="#solarScreen" class="modal-backdrop" aria-label="Cerrar"></a>
+    <div class="modal-card">
+      <a href="#solarScreen" class="modal-close" aria-label="Cerrar">✕</a>
+      <div class="modal-planet-preview"><div class="modal-planet-sphere planet-luminosa"><div class="planet-surface"></div><div class="planet-shine"></div></div></div>
+      <p class="modal-kicker">Mensaje del universo</p>
+      <h2 class="modal-title">Luminosa</h2>
+      <div class="modal-divider"><span></span><span class="divider-star">✦</span><span></span></div>
+      <p class="modal-message">Tu luz puede iluminar lugares que ni imaginas. Nunca dejes de brillar, porque tu forma de ser hace el mundo más bonito.</p>
+      <p class="modal-verse">«Que tu luz brille delante de todos.» — Mateo 5:16</p>
+      <a href="#solarScreen" class="primary-btn modal-btn"><span>Seguir explorando</span></a>
+    </div>
+  </div>
+
+  <div id="msg-esperanza" class="modal css-modal" role="dialog" aria-label="Mensaje del planeta Esperanza">
+    <a href="#solarScreen" class="modal-backdrop" aria-label="Cerrar"></a>
+    <div class="modal-card">
+      <a href="#solarScreen" class="modal-close" aria-label="Cerrar">✕</a>
+      <div class="modal-planet-preview"><div class="modal-planet-sphere planet-esperanza"><div class="planet-surface"></div><div class="planet-shine"></div></div></div>
+      <p class="modal-kicker">Mensaje del universo</p>
+      <h2 class="modal-title">Esperanza</h2>
+      <div class="modal-divider"><span></span><span class="divider-star">✦</span><span></span></div>
+      <p class="modal-message">Incluso en las noches más oscuras, Dios sigue escribiendo cosas hermosas para ti. La esperanza es una semillita que siempre vuelve a florecer.</p>
+      <p class="modal-verse">«Porque yo sé los planes que tengo para ti.» — Jeremías 29:11</p>
+      <a href="#solarScreen" class="primary-btn modal-btn"><span>Seguir explorando</span></a>
+    </div>
+  </div>
+
+  <div id="msg-fe" class="modal css-modal" role="dialog" aria-label="Mensaje del planeta Fe">
+    <a href="#solarScreen" class="modal-backdrop" aria-label="Cerrar"></a>
+    <div class="modal-card">
+      <a href="#solarScreen" class="modal-close" aria-label="Cerrar">✕</a>
+      <div class="modal-planet-preview"><div class="modal-planet-sphere planet-fe"><div class="planet-surface"></div><div class="planet-shine"></div></div></div>
+      <p class="modal-kicker">Mensaje del universo</p>
+      <h2 class="modal-title">Fe</h2>
+      <div class="modal-divider"><span></span><span class="divider-star">✦</span><span></span></div>
+      <p class="modal-message">La fe no es tener todas las respuestas, es confiar en que Dios va delante de ti abriendo caminos, incluso cuando aún no puedes verlos.</p>
+      <p class="modal-verse">«Camina por fe, no por vista.» — 2 Corintios 5:7</p>
+      <a href="#solarScreen" class="primary-btn modal-btn"><span>Seguir explorando</span></a>
+    </div>
+  </div>
+
+  <div id="msg-amor" class="modal css-modal" role="dialog" aria-label="Mensaje del planeta Amor">
+    <a href="#solarScreen" class="modal-backdrop" aria-label="Cerrar"></a>
+    <div class="modal-card">
+      <a href="#solarScreen" class="modal-close" aria-label="Cerrar">✕</a>
+      <div class="modal-planet-preview"><div class="modal-planet-sphere planet-amor"><div class="planet-surface"></div><div class="planet-shine"></div></div></div>
+      <p class="modal-kicker">Mensaje del universo</p>
+      <h2 class="modal-title">Amor</h2>
+      <div class="modal-divider"><span></span><span class="divider-star">✦</span><span></span></div>
+      <p class="modal-message">El amor de Dios por ti no tiene fin. En tus alegrías y en tus silencios, Él te sostiene con un amor que nunca se cansa.</p>
+      <p class="modal-verse">«Con amor eterno te he amado.» — Jeremías 31:3</p>
+      <a href="#solarScreen" class="primary-btn modal-btn"><span>Seguir explorando</span></a>
+    </div>
+  </div>
+
+  <div id="msg-secreto" class="modal css-modal" role="dialog" aria-label="Mensaje del planeta secreto">
+    <a href="#solarScreen" class="modal-backdrop" aria-label="Cerrar"></a>
+    <div class="modal-card">
+      <a href="#solarScreen" class="modal-close" aria-label="Cerrar">✕</a>
+      <p class="modal-kicker">Has descubierto el planeta secreto</p>
+      <h2 class="modal-title">Milagro</h2>
+      <div class="modal-divider"><span></span><span class="divider-star">🪐</span><span></span></div>
+      <p class="modal-message">Este planeta secreto guarda una verdad hermosa: tus sueños también le importan a Dios. Lo que hoy parece lejano, mañana puede florecer con Su bendición. Sigue creyendo, sigue soñando, sigue caminando con fe.</p>
+      <p class="modal-verse">«Pon tu confianza en Dios, y Él hará.» — Inspirado en Salmo 37:5</p>
+      <div class="final-dedication">
+        <p class="final-message">«Entre tantos millones de estrellas, Dios creó un universo lleno de maravillas… y algunas tienen una forma muy bonita de hacer sonreír a los demás. Nunca dejes de brillar, Leslie».</p>
+      </div>
+      <a href="#solarScreen" class="primary-btn modal-btn"><span>Seguir explorando</span></a>
+    </div>
+  </div>
+
+  <footer class="footer-note">
+    <span>Hecho con cariño para Leslie ✨</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
+
